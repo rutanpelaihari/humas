@@ -1,1 +1,973 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humas Rutan Kelas IV Pelaihari - Portal Dukungan Media Sosial Harian</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti untuk perayaan 100% -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                            950: '#020617',
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Scrollbar yang halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* Animasi Halus */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+        .pulse-gold {
+            animation: pulseGold 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Background Header Decorative Gradient -->
+    <div class="bg-gradient-to-br from-navy-900 via-blue-950 to-navy-900 text-white relative overflow-hidden">
+        <!-- Aksen Lingkaran Cahaya Halus -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Navbar Top -->
+        <header class="max-w-5xl mx-auto px-4 pt-5 pb-8 relative z-10">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <!-- Logo Badge SVG -->
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 p-0.5 shadow-lg shadow-gold-500/20 shrink-0">
+                        <div class="w-full h-full bg-navy-900 rounded-[14px] flex items-center justify-center">
+                            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-400 bg-gold-400/10 border border-gold-400/20 px-2.5 py-0.5 rounded-full mb-1">
+                            <i data-lucide="shield-check" class="w-3 h-3"></i> Kanwil Kemenkumham Kalsel
+                        </span>
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">Humas Rutan Kelas IV Pelaihari</h1>
+                        <p class="text-xs sm:text-sm text-blue-200 font-medium">Portal Dukungan Media Sosial Harian</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Panel Admin Humas -->
+                <button id="openAdminBtn" class="shrink-0 inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white border border-white/15 px-3 py-2 rounded-xl text-xs font-semibold transition backdrop-blur-md">
+                    <i data-lucide="settings" class="w-4 h-4 text-gold-400"></i>
+                    <span class="hidden sm:inline">Panel Admin Humas</span>
+                    <span class="sm:hidden">Admin</span>
+                </button>
+            </div>
+
+            <!-- Baris Tanggal & Progress Summary Card -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+                <!-- Pemilih Tanggal -->
+                <div class="md:col-span-5 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-blue-200 flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-gold-400"></i> Tanggal Postingan
+                        </span>
+                        <button id="todayBtn" class="text-[11px] font-semibold text-gold-400 hover:text-gold-300 underline underline-offset-2 transition">
+                            Kembali ke Hari Ini
+                        </button>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between gap-2">
+                        <div>
+                            <p id="formattedDateDisplay" class="text-base sm:text-lg font-bold text-white leading-snug">Memuat tanggal...</p>
+                            <p id="dateStatusLabel" class="text-[11px] text-emerald-300 font-medium">Daftar Tugas Hari Ini</p>
+                        </div>
+                        <input type="date" id="datePicker" aria-label="Pilih Tanggal" class="bg-navy-900/80 border border-white/20 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-gold-400 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Progress Bar Interaktif -->
+                <div id="progressCard" class="md:col-span-7 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col justify-between transition-all duration-300">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span id="progressIconWrap" class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                            </span>
+                            <div>
+                                <p class="text-xs font-medium text-blue-200">Progres Dukungan Hari Ini</p>
+                                <p id="progressText" class="text-sm sm:text-base font-bold text-white">0 dari 0 Postingan Selesai</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span id="progressPercent" class="text-xl sm:text-2xl font-extrabold text-gold-400">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-3 bg-navy-950/60 rounded-full overflow-hidden p-0.5">
+                        <div id="progressBarFill" class="h-full bg-gradient-to-r from-blue-400 via-gold-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Pesan Motivasi / Badge 100% -->
+                    <div id="motivationText" class="mt-2 text-xs text-blue-100/90 flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i>
+                        <span>Klik tombol buka lalu tandai sudah suka untuk mendukung kehumasan!</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 -mt-4 pb-16 relative z-20">
+        
+        <!-- Banner Perayaan 100% (Tampil saat semua postingan sudah di-like) -->
+        <div id="celebrationBanner" class="hidden mb-5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl p-4 shadow-lg shadow-emerald-600/20 animate-fade-in">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                    <i data-lucide="award" class="w-7 h-7 text-gold-300"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-extrabold text-sm sm:text-base">Luar Biasa! Tugas Harian Selesai 100% 🎉</h3>
+                    <p class="text-xs sm:text-sm text-emerald-50">Terima kasih atas dukungan dan kekompakan Anda dalam memajukan citra positif Rutan Kelas IV Pelaihari hari ini!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigasi 4 Platform + Semua -->
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-2 mb-6">
+            <nav id="platformTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="Filter Platform">
+                <!-- Tab Buttons di-render lewat JS -->
+            </nav>
+        </div>
+
+        <!-- Info Bar Filter Aktif -->
+        <div class="flex items-center justify-between mb-4 px-1">
+            <h2 id="activeSectionTitle" class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>Semua Postingan</span>
+            </h2>
+            <div class="flex items-center gap-2">
+                <button id="markAllVisibleBtn" class="hidden text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                    <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                    <span>Tandai Semua Selesai</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid Kartu Postingan -->
+        <div id="postsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Kartu postingan di-render dinamis melalui JavaScript -->
+        </div>
+
+        <!-- Empty State (Jika tidak ada postingan di tanggal/platform terpilih) -->
+        <div id="emptyState" class="hidden glass-card rounded-3xl border border-dashed border-slate-300 p-10 text-center my-4">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="inbox" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-700">Belum Ada Postingan</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto mt-1">
+                Tidak ada tautan media sosial untuk filter atau tanggal ini. Admin Humas dapat menambahkannya melalui Panel Admin.
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-auto">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-medium text-slate-600">© <span id="currentYear"></span> Tim Kehumasan Rutan Kelas IV Pelaihari</p>
+            <p class="flex items-center gap-1.5">
+                <i data-lucide="database" class="w-3.5 h-3.5 text-emerald-500"></i>
+                Status progres Anda tersimpan otomatis di perangkat ini
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL / DRAWER PANEL ADMIN HUMAS ==================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div id="adminBackdrop" class="absolute inset-0 bg-navy-950/60 backdrop-blur-sm transition-opacity"></div>
+
+        <!-- Panel Slide-Over -->
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-2xl flex flex-col animate-fade-in">
+            <!-- Header Modal -->
+            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base leading-tight">Panel Admin Humas</h2>
+                        <p class="text-[11px] text-slate-300">Kelola tautan harian & broadcast WhatsApp</p>
+                    </div>
+                </div>
+                <button id="closeAdminBtn" class="p-2 hover:bg-white/10 rounded-xl transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Konten Scrollable -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-6">
+                
+                <!-- 1. Form Tambah Postingan -->
+                <section class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i> Tambah Postingan Baru
+                    </h3>
+                    <form id="addPostForm" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Platform</label>
+                                <select id="postPlatform" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="instagram">Instagram</option>
+                                    <option value="tiktok">TikTok</option>
+                                    <option value="facebook">Facebook</option>
+                                    <option value="threads">Threads</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                                <input type="date" id="postDate" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Deskripsi Singkat Konten</label>
+                            <input type="text" id="postTitle" required placeholder="Contoh: Kegiatan Pembinaan Kemandirian Warga Binaan" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">URL / Link Postingan</label>
+                                <input type="url" id="postUrl" required placeholder="https://www.instagram.com/p/..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Post</label>
+                                <input type="time" id="postTime" required class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i> Simpan Postingan
+                        </button>
+                    </form>
+                </section>
+
+                <!-- 2. Generator Pesan Broadcast WhatsApp -->
+                <section class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-bold text-emerald-900 flex items-center gap-2">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i> Broadcast Grup WhatsApp
+                        </h3>
+                        <span class="text-[10px] font-semibold uppercase bg-emerald-200/70 text-emerald-800 px-2 py-0.5 rounded-full">Siap Tempel</span>
+                    </div>
+                    <p class="text-xs text-emerald-800/80 mb-2">Otomatis berisi tanggal terpilih (<span id="waDateLabel" class="font-semibold"></span>) dan daftar tautan platform.</p>
+                    <textarea id="waBroadcastText" rows="6" readonly class="w-full bg-white border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 font-mono focus:outline-none mb-3"></textarea>
+                    <button id="copyWaBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Salin Pesan Broadcast WhatsApp
+                    </button>
+                </section>
+
+                <!-- 3. Export / Import JSON untuk GitHub Pages -->
+                <section class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-1">
+                        <i data-lucide="github" class="w-4 h-4 text-slate-700"></i> Sinkronisasi GitHub (`data.json`)
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-3">
+                        Unduh file JSON untuk mengganti <code class="bg-slate-200 px-1 rounded">data.json</code> di repository GitHub agar semua pegawai melihat tautan terbaru secara otomatis.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="exportJsonBtn" class="bg-navy-900 hover:bg-navy-800 text-white font-semibold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4 text-gold-400"></i> Export JSON
+                        </button>
+                        <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="upload" class="w-4 h-4 text-blue-600"></i> Import JSON
+                            <input type="file" id="importJsonInput" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </section>
+
+                <!-- 4. Daftar Postingan pada Tanggal Terpilih (Kelola / Hapus) -->
+                <section>
+                    <h3 class="text-sm font-bold text-slate-800 mb-2.5 flex items-center justify-between">
+                        <span>Kelola Postingan Tanggal Ini</span>
+                        <span id="adminPostCountBadge" class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+                    </h3>
+                    <div id="adminPostsList" class="space-y-2">
+                        <!-- List item di-render JS -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container (Pengganti alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        /**
+         * Konfigurasi Platform Media Sosial
+         */
+        const PLATFORMS = {
+            all: {
+                id: 'all',
+                name: 'Semua',
+                icon: 'layout-grid',
+                activeClass: 'bg-navy-900 text-white shadow-md shadow-navy-900/20',
+                inactiveClass: 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                badgeClass: 'bg-white/20 text-white'
+            },
+            instagram: {
+                id: 'instagram',
+                name: 'Instagram',
+                icon: 'instagram',
+                activeClass: 'bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 text-white shadow-md shadow-pink-500/25',
+                inactiveClass: 'bg-pink-50 text-pink-700 hover:bg-pink-100',
+                cardBadge: 'bg-gradient-to-r from-pink-500 to-purple-600 text-white',
+                borderAccent: 'hover:border-pink-300',
+                btnClass: 'bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white'
+            },
+            tiktok: {
+                id: 'tiktok',
+                name: 'TikTok',
+                icon: 'music-2',
+                activeClass: 'bg-slate-900 text-white shadow-md shadow-cyan-500/20 ring-1 ring-cyan-400/50',
+                inactiveClass: 'bg-slate-100 text-slate-800 hover:bg-slate-200',
+                cardBadge: 'bg-slate-900 text-cyan-300 border border-pink-500/30',
+                borderAccent: 'hover:border-slate-400',
+                btnClass: 'bg-slate-900 hover:bg-black text-white'
+            },
+            facebook: {
+                id: 'facebook',
+                name: 'Facebook',
+                icon: 'facebook',
+                activeClass: 'bg-blue-600 text-white shadow-md shadow-blue-600/25',
+                inactiveClass: 'bg-blue-50 text-blue-700 hover:bg-blue-100',
+                cardBadge: 'bg-blue-600 text-white',
+                borderAccent: 'hover:border-blue-300',
+                btnClass: 'bg-blue-600 hover:bg-blue-700 text-white'
+            },
+            threads: {
+                id: 'threads',
+                name: 'Threads',
+                icon: 'at-sign',
+                activeClass: 'bg-neutral-800 text-white shadow-md shadow-neutral-800/25',
+                inactiveClass: 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200',
+                cardBadge: 'bg-neutral-900 text-white',
+                borderAccent: 'hover:border-neutral-400',
+                btnClass: 'bg-neutral-800 hover:bg-neutral-900 text-white'
+            }
+        };
+
+        // Helper mendapatkan string YYYY-MM-DD sesuai waktu lokal
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now - offset).toISOString().split('T')[0];
+        }
+
+        // Format tanggal Bahasa Indonesia yang rapi
+        function formatDateIndo(isoDate) {
+            if (!isoDate) return '';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        /**
+         * Data Contoh (Dummy Data) Realistis untuk Rutan Kelas IV Pelaihari
+         */
+        function getDefaultDummyPosts() {
+            const today = getTodayISO();
+            return [
+                {
+                    id: 'post-ig-1',
+                    date: today,
+                    platform: 'instagram',
+                    title: 'Pembinaan Kemandirian Warga Binaan: Pelatihan Pertanian Hidroponik di Area Sarana Asimilasi dan Edukasi (SAE)',
+                    url: 'https://www.instagram.com/',
+                    time: '08:15'
+                },
+                {
+                    id: 'post-ig-2',
+                    date: today,
+                    platform: 'instagram',
+                    title: 'Informasi Layanan Publik: Jadwal Kunjungan Tatap Muka & Penitipan Barang Pekan Ini di Rutan Pelaihari',
+                    url: 'https://www.instagram.com/',
+                    time: '09:30'
+                },
+                {
+                    id: 'post-tt-1',
+                    date: today,
+                    platform: 'tiktok',
+                    title: 'Keseruan Senam Pagi Bersama Petugas dan Warga Binaan untuk Menjaga Kebugaran & Kekompakan!',
+                    url: 'https://www.tiktok.com/',
+                    time: '08:45'
+                },
+                {
+                    id: 'post-fb-1',
+                    date: today,
+                    platform: 'facebook',
+                    title: 'Apel Pagi Penguatan Integritas dan Komitmen Pelayanan Prima Bebas Pungli oleh Kepala Rutan Kelas IV Pelaihari',
+                    url: 'https://www.facebook.com/',
+                    time: '07:50'
+                },
+                {
+                    id: 'post-th-1',
+                    date: today,
+                    platform: 'threads',
+                    title: 'Tahukah kamu? Seluruh layanan integrasi (PB, CB, CMB) di Rutan Kelas IV Pelaihari 100% GRATIS tanpa dipungut biaya.',
+                    url: 'https://www.threads.net/',
+                    time: '10:00'
+                }
+            ];
+        }
+
+        /**
+         * State Aplikasi & Penyimpanan LocalStorage
+         */
+        const STORAGE_KEYS = {
+            POSTS: 'humas_pelaihari_posts_v1',
+            LIKED: 'humas_pelaihari_liked_v1'
+        };
+
+        let state = {
+            selectedDate: getTodayISO(),
+            activePlatform: 'all',
+            posts: [],
+            likedMap: {}, // Format: { "YYYY-MM-DD": ["post-id-1", "post-id-2"] }
+            hasCelebratedToday: false
+        };
+
+        // Muat data dari localStorage
+        function loadState() {
+            try {
+                const savedPosts = localStorage.getItem(STORAGE_KEYS.POSTS);
+                state.posts = savedPosts ? JSON.parse(savedPosts) : getDefaultDummyPosts();
+                if (!savedPosts) {
+                    localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(state.posts));
+                }
+
+                const savedLiked = localStorage.getItem(STORAGE_KEYS.LIKED);
+                state.likedMap = savedLiked ? JSON.parse(savedLiked) : {};
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                state.posts = getDefaultDummyPosts();
+                state.likedMap = {};
+            }
+        }
+
+        function savePosts() {
+            localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(state.posts));
+        }
+
+        function saveLiked() {
+            localStorage.setItem(STORAGE_KEYS.LIKED, JSON.stringify(state.likedMap));
+        }
+
+        // Ambil daftar ID yang sudah di-like pada tanggal aktif
+        function getLikedIdsForDate(date) {
+            return state.likedMap[date] || [];
+        }
+
+        // Toggle status Like pada postingan
+        function toggleLike(postId) {
+            const date = state.selectedDate;
+            if (!state.likedMap[date]) state.likedMap[date] = [];
+
+            const idx = state.likedMap[date].indexOf(postId);
+            if (idx > -1) {
+                state.likedMap[date].splice(idx, 1);
+                showToast('Tanda selesai dibatalkan', 'info');
+            } else {
+                state.likedMap[date].push(postId);
+                showToast('Terima kasih! Postingan ditandai sudah suka', 'success');
+            }
+            saveLiked();
+            renderApp(true);
+        }
+
+        // Tandai semua postingan yang sedang tampil sebagai selesai
+        function markAllVisibleDone() {
+            const date = state.selectedDate;
+            const visiblePosts = getFilteredPosts();
+            if (!state.likedMap[date]) state.likedMap[date] = [];
+
+            let addedCount = 0;
+            visiblePosts.forEach(p => {
+                if (!state.likedMap[date].includes(p.id)) {
+                    state.likedMap[date].push(p.id);
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                saveLiked();
+                showToast(`${addedCount} postingan ditandai sudah suka!`, 'success');
+                renderApp(true);
+            }
+        }
+
+        // Ambil postingan pada tanggal aktif
+        function getPostsForDate(date) {
+            return state.posts
+                .filter(p => p.date === date)
+                .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        }
+
+        // Ambil postingan sesuai tanggal & tab platform aktif
+        function getFilteredPosts() {
+            const datePosts = getPostsForDate(state.selectedDate);
+            if (state.activePlatform === 'all') return datePosts;
+            return datePosts.filter(p => p.platform === state.activePlatform);
+        }
+
+        /**
+         * Efek Toast Notification (Tanpa alert)
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-navy-900 text-white border-emerald-500/40',
+                info: 'bg-slate-800 text-white border-slate-600',
+                error: 'bg-rose-600 text-white border-rose-400'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                info: 'info',
+                error: 'alert-circle'
+            };
+
+            toast.className = `${colors[type]} border shadow-xl rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-fade-in pointer-events-auto`;
+            toast.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0 ${type === 'success' ? 'text-emerald-400' : ''}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        /**
+         * Efek Konfeti saat mencapai 100%
+         */
+        function triggerConfetti() {
+            if (typeof confetti !== 'function') return;
+            const duration = 1800;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#F59E0B', '#10B981', '#3B82F6']
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#F59E0B', '#10B981', '#3B82F6']
+                });
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        /**
+         * Fungsi Render Utama
+         */
+        function renderApp(allowConfetti = false) {
+            const datePosts = getPostsForDate(state.selectedDate);
+            const likedIds = getLikedIdsForDate(state.selectedDate);
+
+            // 1. Render Tanggal
+            document.getElementById('formattedDateDisplay').textContent = formatDateIndo(state.selectedDate);
+            document.getElementById('datePicker').value = state.selectedDate;
+            const isToday = state.selectedDate === getTodayISO();
+            document.getElementById('dateStatusLabel').textContent = isToday
+                ? 'Daftar Tugas Hari Ini'
+                : 'Arsip Postingan Tanggal Terpilih';
+            document.getElementById('dateStatusLabel').className = isToday
+                ? 'text-[11px] text-emerald-300 font-medium'
+                : 'text-[11px] text-amber-300 font-medium';
+            document.getElementById('todayBtn').classList.toggle('hidden', isToday);
+
+            // 2. Render Progress Bar
+            const total = datePosts.length;
+            const completed = datePosts.filter(p => likedIds.includes(p.id)).length;
+            const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            document.getElementById('progressText').textContent = `${completed} dari ${total} Postingan Selesai`;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            document.getElementById('progressBarFill').style.width = `${percent}%`;
+
+            const banner = document.getElementById('celebrationBanner');
+            const progressCard = document.getElementById('progressCard');
+            const motivationText = document.getElementById('motivationText');
+
+            if (total > 0 && percent === 100) {
+                banner.classList.remove('hidden');
+                progressCard.classList.add('ring-2', 'ring-gold-400/60', 'pulse-gold');
+                motivationText.innerHTML = `<i data-lucide="trophy" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i><span class="text-emerald-200 font-semibold">Target harian tercapai! Terima kasih atas partisipasi Anda.</span>`;
+                if (allowConfetti && !state.hasCelebratedToday) {
+                    state.hasCelebratedToday = true;
+                    triggerConfetti();
+                }
+            } else {
+                banner.classList.add('hidden');
+                progressCard.classList.remove('ring-2', 'ring-gold-400/60', 'pulse-gold');
+                state.hasCelebratedToday = false;
+                motivationText.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i><span>${total === 0 ? 'Belum ada postingan pada tanggal ini.' : 'Klik tombol buka lalu tandai sudah suka untuk mendukung kehumasan!'}</span>`;
+            }
+
+            // 3. Render Tabs Platform dengan Badge Notifikasi Belum Selesai
+            const tabsContainer = document.getElementById('platformTabs');
+            tabsContainer.innerHTML = Object.values(PLATFORMS).map(plat => {
+                const isActive = state.activePlatform === plat.id;
+                const platPosts = plat.id === 'all' ? datePosts : datePosts.filter(p => p.platform === plat.id);
+                const pendingCount = platPosts.filter(p => !likedIds.includes(p.id)).length;
+
+                return `
+                    <button
+                        onclick="setActivePlatform('${plat.id}')"
+                        class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-95 ${isActive ? plat.activeClass : plat.inactiveClass}">
+                        <i data-lucide="${plat.icon}" class="w-4 h-4"></i>
+                        <span>${plat.name}</span>
+                        ${pendingCount > 0
+                            ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full leading-none ${isActive ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'}">${pendingCount}</span>`
+                            : (platPosts.length > 0 ? `<i data-lucide="check" class="w-3.5 h-3.5 ${isActive ? 'text-emerald-300' : 'text-emerald-600'}"></i>` : '')
+                        }
+                    </button>
+                `;
+            }).join('');
+
+            // 4. Render Judul Section & Tombol Tandai Semua
+            const visiblePosts = getFilteredPosts();
+            const pendingVisible = visiblePosts.filter(p => !likedIds.includes(p.id)).length;
+            const activePlatObj = PLATFORMS[state.activePlatform];
+            document.getElementById('activeSectionTitle').innerHTML = `
+                <i data-lucide="${activePlatObj.icon}" class="w-4 h-4 text-slate-600"></i>
+                <span>${activePlatObj.id === 'all' ? 'Semua Postingan' : `Postingan ${activePlatObj.name}`}</span>
+                <span class="text-xs font-semibold text-slate-400">(${visiblePosts.length})</span>
+            `;
+            document.getElementById('markAllVisibleBtn').classList.toggle('hidden', pendingVisible === 0);
+
+            // 5. Render Kartu Postingan
+            const container = document.getElementById('postsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (visiblePosts.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                container.innerHTML = visiblePosts.map(post => {
+                    const plat = PLATFORMS[post.platform] || PLATFORMS.instagram;
+                    const isDone = likedIds.includes(post.id);
+
+                    return `
+                        <article class="glass-card rounded-2xl border transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md animate-fade-in ${isDone ? 'border-emerald-300 bg-emerald-50/40' : `border-slate-200/80 ${plat.borderAccent}`}">
+                            <div>
+                                <!-- Top Row: Badge Platform & Jam -->
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full ${isDone ? 'bg-emerald-600 text-white' : plat.cardBadge}">
+                                        <i data-lucide="${isDone ? 'check-circle-2' : plat.icon}" class="w-3.5 h-3.5"></i>
+                                        ${plat.name}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                        ${post.time || '09:00'} WITA
+                                    </span>
+                                </div>
+
+                                <!-- Judul / Deskripsi Konten -->
+                                <h3 class="text-sm sm:text-base font-bold leading-snug mb-4 ${isDone ? 'text-slate-600' : 'text-slate-800'}">
+                                    ${escapeHtml(post.title)}
+                                </h3>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-3 border-t border-slate-100">
+                                <a href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer"
+                                   class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition active:scale-[0.98] ${isDone ? 'bg-slate-200 hover:bg-slate-300 text-slate-700' : plat.btnClass}">
+                                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                                    <span>Buka & Like Postingan</span>
+                                </a>
+
+                                <button onclick="toggleLike('${post.id}')"
+                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition active:scale-[0.98] ${isDone
+                                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-sm shadow-emerald-600/20'
+                                        : 'bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border-slate-300 hover:border-emerald-300'}">
+                                    <i data-lucide="${isDone ? 'check' : 'thumbs-up'}" class="w-4 h-4"></i>
+                                    <span>${isDone ? 'Sudah Suka' : 'Tandai Suka'}</span>
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // Update daftar di Panel Admin jika modal sedang terbuka
+            renderAdminPanelData();
+            lucide.createIcons();
+        }
+
+        function setActivePlatform(platId) {
+            state.activePlatform = platId;
+            renderApp(false);
+        }
+
+        /**
+         * Logika Panel Admin Humas
+         */
+        function renderAdminPanelData() {
+            const datePosts = getPostsForDate(state.selectedDate);
+            document.getElementById('waDateLabel').textContent = formatDateIndo(state.selectedDate);
+            document.getElementById('adminPostCountBadge').textContent = datePosts.length;
+            document.getElementById('postDate').value = state.selectedDate;
+
+            // Update teks Broadcast WhatsApp otomatis
+            const appUrl = window.location.href.split('#')[0];
+            let waText = `Assalamu'alaikum Wr. Wb.\nSalam Pemasyarakatan! 🇮🇩\n\n`;
+            waText += `Mohon dukungan seluruh pegawai *Rutan Kelas IV Pelaihari* untuk memberikan *Like / Suka* pada postingan kehumasan hari ini:\n`;
+            waText += `📅 *${formatDateIndo(state.selectedDate)}*\n\n`;
+
+            if (datePosts.length === 0) {
+                waText += `(Belum ada link postingan yang ditambahkan untuk tanggal ini)\n\n`;
+            } else {
+                const grouped = { instagram: [], tiktok: [], facebook: [], threads: [] };
+                datePosts.forEach(p => { if (grouped[p.platform]) grouped[p.platform].push(p); });
+                Object.entries(grouped).forEach(([k, arr]) => {
+                    if (arr.length > 0) {
+                        waText += `• *${PLATFORMS[k].name}:* ${arr.length} postingan\n`;
+                    }
+                });
+                waText += `\n`;
+            }
+
+            waText += `Agar lebih mudah & tidak bingung, silakan langsung klik Portal Humas kita di bawah ini:\n`;
+            waText += `👉 ${appUrl}\n\n`;
+            waText += `Terima kasih atas kerja sama dan kekompakan kita semua. Semangat terus! 💪✨`;
+            document.getElementById('waBroadcastText').value = waText;
+
+            // Render list hapus postingan di Admin
+            const adminList = document.getElementById('adminPostsList');
+            if (datePosts.length === 0) {
+                adminList.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada postingan pada tanggal ini.</p>`;
+            } else {
+                adminList.innerHTML = datePosts.map(p => `
+                    <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <span class="font-bold uppercase text-[10px] text-blue-600">${p.platform}</span>
+                            <span class="text-slate-400 mx-1">•</span>
+                            <span class="text-slate-500">${p.time}</span>
+                            <p class="font-semibold text-slate-700 truncate">${escapeHtml(p.title)}</p>
+                        </div>
+                        <button onclick="deletePost('${p.id}')" title="Hapus postingan" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition shrink-0">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function deletePost(id) {
+            state.posts = state.posts.filter(p => p.id !== id);
+            savePosts();
+            showToast('Postingan berhasil dihapus', 'info');
+            renderApp(false);
+        }
+
+        // Security helper untuk mencegah XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Event Listeners & Inisialisasi
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+            // Set jam default form tambah
+            const now = new Date();
+            document.getElementById('postTime').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            loadState();
+            renderApp(false);
+
+            // Date Picker Change
+            document.getElementById('datePicker').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    state.selectedDate = e.target.value;
+                    state.hasCelebratedToday = false;
+                    renderApp(false);
+                }
+            });
+
+            // Tombol Kembali ke Hari Ini
+            document.getElementById('todayBtn').addEventListener('click', () => {
+                state.selectedDate = getTodayISO();
+                state.hasCelebratedToday = false;
+                renderApp(false);
+            });
+
+            // Tombol Tandai Semua Selesai
+            document.getElementById('markAllVisibleBtn').addEventListener('click', markAllVisibleDone);
+
+            // Modal Admin Buka / Tutup
+            const adminModal = document.getElementById('adminModal');
+            document.getElementById('openAdminBtn').addEventListener('click', () => {
+                renderAdminPanelData();
+                lucide.createIcons();
+                adminModal.classList.remove('hidden');
+            });
+            const closeAdmin = () => adminModal.classList.add('hidden');
+            document.getElementById('closeAdminBtn').addEventListener('click', closeAdmin);
+            document.getElementById('adminBackdrop').addEventListener('click', closeAdmin);
+
+            // Submit Form Tambah Postingan
+            document.getElementById('addPostForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newPost = {
+                    id: 'post-' + Date.now(),
+                    platform: document.getElementById('postPlatform').value,
+                    date: document.getElementById('postDate').value,
+                    title: document.getElementById('postTitle').value.trim(),
+                    url: document.getElementById('postUrl').value.trim(),
+                    time: document.getElementById('postTime').value
+                };
+                state.posts.push(newPost);
+                savePosts();
+                state.selectedDate = newPost.date;
+                e.target.reset();
+                document.getElementById('postDate').value = state.selectedDate;
+                document.getElementById('postTime').value = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+                showToast('Postingan baru berhasil ditambahkan!', 'success');
+                renderApp(false);
+            });
+
+            // Salin Pesan Broadcast WhatsApp (Kompatibel iFrame & Mobile)
+            document.getElementById('copyWaBtn').addEventListener('click', () => {
+                const textarea = document.getElementById('waBroadcastText');
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('Pesan WhatsApp berhasil disalin!', 'success');
+                } catch (err) {
+                    showToast('Gagal menyalin, silakan salin manual.', 'error');
+                }
+            });
+
+            // Export JSON
+            document.getElementById('exportJsonBtn').addEventListener('click', () => {
+                const dataStr = JSON.stringify(state.posts, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `data-humas-rutan-pelaihari.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('File JSON berhasil diunduh!', 'success');
+            });
+
+            // Import JSON
+            document.getElementById('importJsonInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const imported = JSON.parse(event.target.result);
+                        if (Array.isArray(imported)) {
+                            state.posts = imported;
+                            savePosts();
+                            showToast('Data JSON berhasil diimpor!', 'success');
+                            renderApp(false);
+                        } else {
+                            showToast('Format JSON tidak valid!', 'error');
+                        }
+                    } catch (err) {
+                        showToast('Gagal membaca file JSON!', 'error');
+                    }
+                    e.target.value = '';
+                };
+                reader.readAsText(file);
+            });
+        });
+    </script>
+</body>
+</html>
