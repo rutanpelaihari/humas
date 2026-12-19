@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Humas Rutan Kelas IV Pelaihari</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -17,10 +16,10 @@
     <div class="max-w-3xl mx-auto px-4 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full mb-2">
-          Kehumasan Digital
+          Kehumasan Digital • Firebase Sync
         </span>
         <h1 class="text-2xl font-extrabold tracking-tight">Rutan Kelas IV Pelaihari</h1>
-        <p class="text-emerald-100 text-sm">Klik link postingan harian, beri suka, lalu tandai selesai.</p>
+        <p class="text-emerald-100 text-sm">Klik tautan postingan harian, beri suka, lalu tandai selesai.</p>
       </div>
       <button id="btnAdmin" class="self-start sm:self-center bg-slate-900/90 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl border border-white/20 transition">
         Panel Admin Humas
@@ -32,7 +31,7 @@
     <!-- Status Koneksi & Progress -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between text-sm">
-        <span id="dbStatus" class="text-xs font-semibold text-amber-400">Menghubungkan ke database...</span>
+        <span id="dbStatus" class="text-xs font-semibold text-amber-400">Menghubungkan ke Firebase...</span>
         <span id="progressText" class="font-bold text-emerald-400">0 / 0 Selesai (0%)</span>
       </div>
       <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
@@ -42,7 +41,7 @@
 
     <!-- Tab 4 Platform -->
     <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="platformTabs">
-      <button data-platform="instagram" class="tab-btn active-tab rounded-xl py-2.5 px-3 font-bold text-sm bg-pink-600 text-white shadow">Instagram</button>
+      <button data-platform="instagram" class="tab-btn rounded-xl py-2.5 px-3 font-bold text-sm bg-pink-600 text-white shadow">Instagram</button>
       <button data-platform="tiktok" class="tab-btn rounded-xl py-2.5 px-3 font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">TikTok</button>
       <button data-platform="facebook" class="tab-btn rounded-xl py-2.5 px-3 font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">Facebook</button>
       <button data-platform="threads" class="tab-btn rounded-xl py-2.5 px-3 font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">Threads</button>
@@ -91,84 +90,97 @@
           <label class="text-xs text-slate-400">Tanggal</label>
           <input id="inputDate" type="date" required class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition">
-          Simpan ke Database
+        <button type="submit" id="btnSubmitPost" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition">
+          Simpan ke Firebase
         </button>
       </form>
 
       <div class="border-t border-slate-800 pt-3 flex gap-2">
-        <button id="btnCopyWA" class="flex-1 bg-green-700 hover:bg-green-600 text-xs font-bold py-2 rounded-lg">Salin Pesan WA</button>
-        <button id="btnRefresh" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-lg">Refresh DB</button>
+        <button id="btnCopyWA" class="flex-1 bg-green-700 hover:bg-green-600 text-xs font-bold py-2.5 rounded-lg">Salin Pesan WA</button>
       </div>
     </div>
   </div>
 
-  <script>
-    // =====================================================
-    // ISI DENGAN KREDENSIAL SUPABASE ANDA
-    // =====================================================
-    const SUPABASE_URL = 'https://GANTI-DENGAN-PROJECT-ID.supabase.co';
-    const SUPABASE_ANON_KEY = 'GANTI-DENGAN-ANON-PUBLIC-KEY';
-    const ADMIN_PIN = '1234'; // Ganti PIN sesuai kebutuhan
+  <!-- Firebase Modular SDK (CDN, tanpa perlu npm install) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    let allPosts = [];
-    let currentPlatform = 'instagram';
-    let isAdmin = false;
-    const LIKED_KEY = 'rutan_pelaihari_liked_ids';
-
-    const platformColors = {
-      instagram: 'bg-pink-600 text-white',
-      tiktok: 'bg-cyan-600 text-white',
-      facebook: 'bg-blue-600 text-white',
-      threads: 'bg-slate-100 text-slate-900'
+    // Konfigurasi Firebase Anda
+    const firebaseConfig = {
+      apiKey: "AIzaSyCoUOJ1wyxuawLc9Za3Mc275EWHwXrz49k",
+      authDomain: "humas-rutan-pelaihari.firebaseapp.com",
+      projectId: "humas-rutan-pelaihari",
+      storageBucket: "humas-rutan-pelaihari.firebasestorage.app",
+      messagingSenderId: "768409601910",
+      appId: "1:768409601910:web:28e7bbb41f853a55821c57",
+      measurementId: "G-6N2KKN3FJL"
     };
 
-    const getLiked = () => new Set(JSON.parse(localStorage.getItem(LIKED_KEY) || '[]'));
+    const ADMIN_PIN = "1234"; // Ganti PIN admin sesuai kebutuhan
+    const LIKED_KEY = "rutan_pelaihari_liked_ids";
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const db = getFirestore(app);
+    const postsCol = collection(db, "posts");
+
+    let allPosts = [];
+    let currentPlatform = "instagram";
+    let isAdmin = false;
+
+    const platformColors = {
+      instagram: "bg-pink-600 text-white",
+      tiktok: "bg-cyan-600 text-white",
+      facebook: "bg-blue-600 text-white",
+      threads: "bg-slate-100 text-slate-900"
+    };
+
+    const getLiked = () => new Set(JSON.parse(localStorage.getItem(LIKED_KEY) || "[]"));
     const saveLiked = (set) => localStorage.setItem(LIKED_KEY, JSON.stringify([...set]));
+    const todayStr = () => new Date().toISOString().split("T")[0];
 
-    const todayStr = () => new Date().toISOString().split('T')[0];
+    // Listener Real-Time Firebase (otomatis sinkron di semua Chrome/HP)
+    const statusEl = document.getElementById("dbStatus");
+    const q = query(postsCol, orderBy("post_date", "desc"), orderBy("created_at", "desc"));
 
-    async function loadPosts() {
-      const statusEl = document.getElementById('dbStatus');
-      statusEl.textContent = 'Memuat dari database...';
-      statusEl.className = 'text-xs font-semibold text-amber-400';
-
-      const { data, error } = await db
-        .from('posts')
-        .select('*')
-        .order('post_date', { ascending: false })
-        .order('id', { ascending: false });
-
-      if (error) {
-        statusEl.textContent = 'Gagal konek DB: cek URL/Key Supabase';
-        statusEl.className = 'text-xs font-semibold text-rose-400';
-        console.error(error);
-        return;
-      }
-
-      allPosts = data || [];
-      statusEl.textContent = 'Terhubung ke Database Cloud (Tersinkron)';
-      statusEl.className = 'text-xs font-semibold text-emerald-400';
+    onSnapshot(q, (snapshot) => {
+      allPosts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      statusEl.textContent = "Terhubung Real-Time (Firebase)";
+      statusEl.className = "text-xs font-semibold text-emerald-400";
       render();
-    }
+    }, (error) => {
+      console.error(error);
+      statusEl.textContent = "Gagal konek Firebase: cek Firestore Rules";
+      statusEl.className = "text-xs font-semibold text-rose-400";
+    });
 
     function render() {
       const liked = getLiked();
-      const filterDate = document.getElementById('filterDate').value;
+      const filterDate = document.getElementById("filterDate").value;
 
       const dateFiltered = filterDate
-        ? allPosts.filter(p => p.post_date === filterDate)
+        ? allPosts.filter((p) => p.post_date === filterDate)
         : allPosts;
 
-      const doneCount = dateFiltered.filter(p => liked.has(p.id)).length;
+      const doneCount = dateFiltered.filter((p) => liked.has(p.id)).length;
       const pct = dateFiltered.length ? Math.round((doneCount / dateFiltered.length) * 100) : 0;
-      document.getElementById('progressText').textContent = `${doneCount} / ${dateFiltered.length} Selesai (${pct}%)`;
-      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById("progressText").textContent = `${doneCount} / ${dateFiltered.length} Selesai (${pct}%)`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
 
-      const list = dateFiltered.filter(p => p.platform === currentPlatform);
-      const container = document.getElementById('postList');
+      const list = dateFiltered.filter((p) => p.platform === currentPlatform);
+      const container = document.getElementById("postList");
 
       if (!list.length) {
         container.innerHTML = `
@@ -178,120 +190,127 @@
         return;
       }
 
-      container.innerHTML = list.map(post => {
+      container.innerHTML = list.map((post) => {
         const isDone = liked.has(post.id);
         return `
-          <article class="bg-slate-900 border ${isDone ? 'border-emerald-600/60' : 'border-slate-800'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <article class="bg-slate-900 border ${isDone ? "border-emerald-600/60" : "border-slate-800"} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div class="text-xs text-slate-400 mb-1">${post.post_date}</div>
-              <h3 class="font-bold ${isDone ? 'line-through text-slate-400' : 'text-white'}">${post.title}</h3>
+              <div class="text-xs text-slate-400 mb-1">${post.post_date || "-"}</div>
+              <h3 class="font-bold ${isDone ? "line-through text-slate-400" : "text-white"}">${post.title}</h3>
             </div>
             <div class="flex items-center gap-2">
               <a href="${post.url}" target="_blank" rel="noopener noreferrer"
                 class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-lg text-cyan-300">
                 Buka Link
               </a>
-              <button onclick="toggleLike(${post.id})"
-                class="${isDone ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-slate-700 hover:bg-slate-600'} text-xs font-bold px-3 py-2 rounded-lg text-white">
-                ${isDone ? 'Sudah Like ✓' : 'Tandai Like'}
+              <button data-like="${post.id}"
+                class="${isDone ? "bg-emerald-600 hover:bg-emerald-500" : "bg-slate-700 hover:bg-slate-600"} text-xs font-bold px-3 py-2 rounded-lg text-white">
+                ${isDone ? "Sudah Like ✓" : "Tandai Like"}
               </button>
               ${isAdmin ? `
-                <button onclick="deletePost(${post.id})"
+                <button data-del="${post.id}"
                   class="bg-rose-700 hover:bg-rose-600 text-xs font-bold px-2.5 py-2 rounded-lg text-white">
                   Hapus
-                </button>` : ''}
+                </button>` : ""}
             </div>
           </article>`;
-      }).join('');
+      }).join("");
+
+      container.querySelectorAll("[data-like]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.like;
+          const set = getLiked();
+          set.has(id) ? set.delete(id) : set.add(id);
+          saveLiked(set);
+          render();
+        });
+      });
+
+      container.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Hapus postingan ini dari Firebase? Akan hilang di semua perangkat.")) return;
+          try {
+            await deleteDoc(doc(db, "posts", btn.dataset.del));
+          } catch (err) {
+            alert("Gagal menghapus: " + err.message);
+          }
+        });
+      });
     }
 
-    window.toggleLike = (id) => {
-      const liked = getLiked();
-      liked.has(id) ? liked.delete(id) : liked.add(id);
-      saveLiked(liked);
-      render();
-    };
-
-    window.deletePost = async (id) => {
-      if (!confirm('Hapus postingan ini dari database? Akan hilang di semua perangkat.')) return;
-      const { error } = await db.from('posts').delete().eq('id', id);
-      if (error) {
-        alert('Gagal menghapus: ' + error.message);
-        return;
-      }
-      await loadPosts();
-    };
-
     // Tab switching
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         currentPlatform = btn.dataset.platform;
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.className = 'tab-btn rounded-xl py-2.5 px-3 font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700';
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.className = "tab-btn rounded-xl py-2.5 px-3 font-bold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700";
         });
         btn.className = `tab-btn rounded-xl py-2.5 px-3 font-bold text-sm shadow ${platformColors[currentPlatform]}`;
         render();
       });
     });
 
-    document.getElementById('filterDate').addEventListener('change', render);
-    document.getElementById('btnAllDates').addEventListener('click', () => {
-      document.getElementById('filterDate').value = '';
+    document.getElementById("filterDate").addEventListener("change", render);
+    document.getElementById("btnAllDates").addEventListener("click", () => {
+      document.getElementById("filterDate").value = "";
       render();
     });
 
-    // Admin Modal
-    const modal = document.getElementById('adminModal');
-    document.getElementById('btnAdmin').addEventListener('click', () => {
+    // Modal Admin
+    const modal = document.getElementById("adminModal");
+    document.getElementById("btnAdmin").addEventListener("click", () => {
       if (!isAdmin) {
-        const pin = prompt('Masukkan PIN Admin Humas:');
+        const pin = prompt("Masukkan PIN Admin Humas:");
         if (pin !== ADMIN_PIN) {
-          alert('PIN salah.');
+          alert("PIN salah.");
           return;
         }
         isAdmin = true;
         render();
       }
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    });
-    document.getElementById('closeAdmin').addEventListener('click', () => {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
     });
 
-    document.getElementById('postForm').addEventListener('submit', async (e) => {
+    document.getElementById("closeAdmin").addEventListener("click", () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    document.getElementById("postForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const payload = {
-        platform: document.getElementById('inputPlatform').value,
-        title: document.getElementById('inputTitle').value.trim(),
-        url: document.getElementById('inputUrl').value.trim(),
-        post_date: document.getElementById('inputDate').value
-      };
+      const btn = document.getElementById("btnSubmitPost");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
 
-      const { error } = await db.from('posts').insert([payload]);
-      if (error) {
-        alert('Gagal menyimpan: ' + error.message);
-        return;
+      try {
+        await addDoc(postsCol, {
+          platform: document.getElementById("inputPlatform").value,
+          title: document.getElementById("inputTitle").value.trim(),
+          url: document.getElementById("inputUrl").value.trim(),
+          post_date: document.getElementById("inputDate").value,
+          created_at: serverTimestamp()
+        });
+        e.target.reset();
+        document.getElementById("inputDate").value = todayStr();
+        alert("Berhasil disimpan & langsung tersinkron ke semua perangkat!");
+      } catch (err) {
+        alert("Gagal menyimpan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan ke Firebase";
       }
-      e.target.reset();
-      document.getElementById('inputDate').value = todayStr();
-      await loadPosts();
-      alert('Berhasil disimpan ke database!');
     });
 
-    document.getElementById('btnCopyWA').addEventListener('click', () => {
+    document.getElementById("btnCopyWA").addEventListener("click", () => {
       const urlWeb = window.location.href;
       const text = `Assalamu'alaikum Bapak/Ibu Pegawai Rutan Kelas IV Pelaihari.\nMohon dukungan *Like/Suka* untuk postingan harian Humas (Instagram, TikTok, Facebook, Threads) melalui tautan berikut:\n\n${urlWeb}\n\nTerima kasih atas partisipasinya.`;
-      navigator.clipboard.writeText(text).then(() => alert('Template pesan WA disalin!'));
+      navigator.clipboard.writeText(text).then(() => alert("Template pesan WA berhasil disalin!"));
     });
 
-    document.getElementById('btnRefresh').addEventListener('click', loadPosts);
-
     // Init
-    document.getElementById('inputDate').value = todayStr();
-    document.getElementById('filterDate').value = todayStr();
-    loadPosts();
+    document.getElementById("inputDate").value = todayStr();
+    document.getElementById("filterDate").value = todayStr();
   </script>
 </body>
 </html>
